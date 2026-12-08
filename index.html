@@ -111,6 +111,11 @@
       background: #ef4444;
     }
 
+    .btn-fullscreen {
+      background: #6366f1;
+      color: #ffffff;
+    }
+
     /* Ekran Modları */
     .view-section {
       flex: 1;
@@ -352,16 +357,17 @@
     /* Sağ Panel: Soru ve Seçenekler */
     .quiz-panel {
       flex: 1;
-      min-width: 260px;
+      min-width: 240px;
       min-height: 0;
       background: #ffffff;
       border-radius: 14px;
-      padding: clamp(10px, 1.6vh, 16px);
+      padding: clamp(6px, 1.1vh, 14px);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: clamp(4px, 0.8vh, 8px);
+      overflow: hidden;
     }
 
     .stats-bar {
@@ -369,10 +375,10 @@
       align-items: center;
       justify-content: space-between;
       background: #f1f5f9;
-      padding: 6px 12px;
+      padding: 4px 10px;
       border-radius: 10px;
       font-weight: 800;
-      font-size: clamp(0.82rem, 1.3vw, 1rem);
+      font-size: clamp(0.75rem, 1.25vw, 0.95rem);
       color: #334155;
       flex-shrink: 0;
     }
@@ -386,34 +392,42 @@
 
     .question-box {
       background: #eff6ff;
-      border: 2.5px solid #93c5fd;
-      border-radius: 14px;
-      padding: clamp(10px, 1.5vh, 14px);
+      border: 2px solid #93c5fd;
+      border-radius: 12px;
+      padding: clamp(6px, 1vh, 12px) 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 8px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
+    .question-header-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
     .q-type-tag {
-      font-size: clamp(0.72rem, 1.1vw, 0.85rem);
+      font-size: clamp(0.68rem, 1.05vw, 0.82rem);
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       color: #1d4ed8;
       background: #dbeafe;
-      padding: 3px 10px;
+      padding: 2px 8px;
       border-radius: 999px;
     }
 
     .question-text {
-      font-size: clamp(1rem, 1.85vw, 1.4rem);
+      font-size: clamp(0.9rem, 1.7vw, 1.35rem);
       font-weight: 800;
       color: #0f172a;
-      line-height: 1.25;
+      line-height: 1.2;
     }
 
     .btn-listen {
@@ -421,14 +435,15 @@
       color: #ffffff;
       border: none;
       border-radius: 999px;
-      padding: 6px 14px;
-      font-size: clamp(0.8rem, 1.25vw, 0.95rem);
+      padding: 4px 11px;
+      font-size: clamp(0.74rem, 1.15vw, 0.9rem);
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       box-shadow: 0 2px 0 #1d4ed8;
+      flex-shrink: 0;
     }
 
     .btn-listen:active {
@@ -438,29 +453,30 @@
     .options-list {
       display: flex;
       flex-direction: column;
-      gap: clamp(7px, 1.2vh, 12px);
+      gap: clamp(4px, 0.8vh, 10px);
       flex: 1;
-      justify-content: center;
+      justify-content: space-between;
       min-height: 0;
     }
 
     .option-btn {
       width: 100%;
-      min-height: 44px;
+      min-height: 32px;
       flex: 1;
-      max-height: 68px;
+      max-height: 64px;
       background: #f8fafc;
-      border: 2.5px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 6px 12px;
-      font-size: clamp(0.85rem, 1.4vw, 1.08rem);
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-size: clamp(0.78rem, 1.3vw, 1.05rem);
       font-weight: 700;
       color: #1e293b;
       cursor: pointer;
       text-align: left;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      line-height: 1.15;
       transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
@@ -474,9 +490,9 @@
     }
 
     .option-letter {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
       background: #e2e8f0;
       color: #334155;
       font-weight: 800;
@@ -484,7 +500,7 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      font-size: 0.9rem;
+      font-size: 0.82rem;
     }
 
     .option-btn.correct {
@@ -510,15 +526,15 @@
     }
 
     .feedback-bar {
-      min-height: 38px;
+      min-height: 32px;
       border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       font-weight: 800;
-      font-size: clamp(0.82rem, 1.3vw, 1rem);
-      padding: 4px 12px;
+      font-size: clamp(0.74rem, 1.15vw, 0.95rem);
+      padding: 3px 10px;
       flex-shrink: 0;
       background: #f8fafc;
       color: #64748b;
@@ -602,15 +618,68 @@
 
     /* Dikey Küçük Telefon Uyarlaması */
     @media (max-width: 720px) and (orientation: portrait) {
+      .app-container {
+        padding: 4px 6px;
+        gap: 4px;
+      }
+      .top-bar {
+        padding: 4px 8px;
+        min-height: 38px;
+        gap: 4px;
+      }
+      .brand-title {
+        font-size: 0.82rem;
+      }
+      .nav-controls {
+        gap: 4px;
+      }
+      .btn {
+        padding: 5px 7px;
+        font-size: 0.72rem;
+        border-radius: 9px;
+      }
       .game-view {
         flex-direction: column;
+        gap: 5px;
       }
       .timetable-wrapper {
-        flex: 1.1;
+        flex: 0.92;
+        padding: 3px;
+      }
+      .cell-svg {
+        width: min(82%, 30px);
+        height: min(84%, 30px);
       }
       .quiz-panel {
-        flex: 1;
+        flex: 1.08;
         min-width: 0;
+        padding: 5px 8px;
+        gap: 4px;
+      }
+      .question-box {
+        padding: 5px 8px;
+        gap: 3px;
+      }
+      .question-text {
+        font-size: 0.92rem;
+      }
+      .options-list {
+        gap: 4px;
+      }
+      .option-btn {
+        min-height: 30px;
+        padding: 3px 8px;
+        font-size: 0.78rem;
+      }
+      .option-letter {
+        width: 21px;
+        height: 21px;
+        font-size: 0.75rem;
+      }
+      .feedback-bar {
+        min-height: 28px;
+        padding: 2px 8px;
+        font-size: 0.72rem;
       }
       .study-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -621,36 +690,65 @@
     }
 
     /* Dar Yatay Telefon Ekranları İçin Ek Sıkıştırma */
-    @media (max-height: 440px) {
+    @media (max-height: 460px) {
       .app-container {
-        padding: 4px 8px;
-        gap: 4px;
+        padding: 3px 6px;
+        gap: 3px;
       }
       .top-bar {
-        min-height: 36px;
-        padding: 3px 10px;
+        min-height: 32px;
+        padding: 2px 8px;
+      }
+      .brand-title {
+        font-size: 0.85rem;
       }
       .btn {
-        padding: 5px 10px;
+        padding: 4px 8px;
+        font-size: 0.75rem;
+      }
+      .timetable-wrapper {
+        padding: 3px;
       }
       .quiz-panel {
-        padding: 6px 10px;
-        gap: 5px;
+        padding: 4px 8px;
+        gap: 3px;
+      }
+      .stats-bar {
+        padding: 2px 8px;
+        font-size: 0.74rem;
       }
       .question-box {
-        padding: 6px 8px;
-        gap: 4px;
+        padding: 4px 8px;
+        gap: 2px;
+      }
+      .question-text {
+        font-size: 0.92rem;
+      }
+      .btn-listen {
+        padding: 2px 9px;
+        font-size: 0.74rem;
+      }
+      .options-list {
+        gap: 3px;
       }
       .option-btn {
-        min-height: 34px;
-        padding: 4px 10px;
+        min-height: 28px;
+        padding: 2px 8px;
+        font-size: 0.78rem;
+      }
+      .option-letter {
+        width: 20px;
+        height: 20px;
+        font-size: 0.74rem;
       }
       .cell-svg {
-        width: min(86%, 34px);
-        height: min(88%, 34px);
+        width: min(84%, 30px);
+        height: min(86%, 30px);
       }
       .feedback-bar {
-        min-height: 30px;
+        min-height: 26px;
+        padding: 2px 8px;
+        font-size: 0.72rem;
       }
     }
   </style>
@@ -668,6 +766,7 @@
         <button id="btnModeGame" class="btn btn-mode active" type="button">🎮 Oyun</button>
         <button id="btnShuffle" class="btn btn-shuffle" type="button">🔄 Yeni Çizelge</button>
         <button id="btnSound" class="btn btn-sound" type="button">🔊 Ses Açık</button>
+        <button id="btnFullscreen" class="btn btn-fullscreen" type="button">⛶ Tam Ekran</button>
       </div>
     </header>
 
@@ -711,9 +810,11 @@
         </div>
 
         <div class="question-box">
-          <span id="qTypeTag" class="q-type-tag">TIME QUESTION</span>
+          <div class="question-header-row">
+            <span id="qTypeTag" class="q-type-tag">TIME QUESTION</span>
+            <button id="btnListen" class="btn-listen" type="button">🔊 Dinle</button>
+          </div>
           <div id="questionText" class="question-text">What time is it now?</div>
-          <button id="btnListen" class="btn-listen" type="button">🔊 Dinle</button>
         </div>
 
         <div id="optionsList" class="options-list"></div>
@@ -1596,6 +1697,30 @@
             if ("speechSynthesis" in window) window.speechSynthesis.cancel();
           }
         });
+
+        const btnFullscreen = document.getElementById("btnFullscreen");
+        function updateFullscreenBtnLabel() {
+          const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+          btnFullscreen.textContent = isFs ? "🗗 Çık" : "⛶ Tam Ekran";
+        }
+        btnFullscreen.addEventListener("click", () => {
+          playTone("click");
+          const docEl = document.documentElement;
+          const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+          try {
+            if (!isFs) {
+              if (docEl.requestFullscreen) docEl.requestFullscreen();
+              else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+            } else {
+              if (document.exitFullscreen) document.exitFullscreen();
+              else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+          } catch (err) {
+            /* Desteklemeyen tarayıcı fallback */
+          }
+        });
+        document.addEventListener("fullscreenchange", updateFullscreenBtnLabel);
+        document.addEventListener("webkitfullscreenchange", updateFullscreenBtnLabel);
 
         document.querySelectorAll(".tab-btn").forEach(tab => {
           tab.addEventListener("click", () => {
