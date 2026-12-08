@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3. Sınıf Haftalık Ders Programı Oyunu</title>
+  <style>
+    /* Temel Sıfırlama ve Akıllı Tahta / Mobil Dokunmatik Koruması */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 100%);
+      color: #1e293b;
+      touch-action: manipulation;
+    }
+
+    /* Ana Kapsayıcı */
+    .app-container {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(6px, 1.2vh, 12px) clamp(8px, 1.5vw, 16px);
+      gap: clamp(6px, 1vh, 10px);
+    }
+
+    /* Üst Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 6px 12px;
+      box-shadow: 0 3px 10px rgba(30, 41, 59, 0.08);
+      flex-shrink: 0;
+      min-height: 44px;
+      gap: 8px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: clamp(0.95rem, 1.8vw, 1.35rem);
+      color: #1e3a8a;
+      white-space: nowrap;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: clamp(6px, 1vw, 10px);
+      flex-wrap: nowrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: clamp(0.8rem, 1.35vw, 1rem);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.14);
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14);
+    }
+
+    .btn-mode {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .btn-mode.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-shuffle {
+      background: #f59e0b;
+      color: #ffffff;
+    }
+
+    .btn-sound {
+      background: #10b981;
+      color: #ffffff;
+    }
+
+    .btn-sound.muted {
+      background: #ef4444;
+    }
+
+    /* Ekran Modları */
+    .view-section {
+      flex: 1;
+      min-height: 0;
+      display: none;
+      width: 100%;
+    }
+
+    .view-section.active {
+      display: flex;
+    }
+
+    /* ==================== 1. ÖN ÇALIŞMA (STUDY) MODU ==================== */
+    .study-view {
+      flex-direction: column;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: clamp(8px, 1.5vh, 14px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      gap: 10px;
+    }
+
+    .study-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .study-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 12px;
+      padding: 6px 14px;
+      font-weight: 800;
+      font-size: clamp(0.85rem, 1.4vw, 1.05rem);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #1e3a8a;
+      color: #ffffff;
+      border-color: #1e3a8a;
+    }
+
+    .study-hint {
+      font-size: clamp(0.8rem, 1.3vw, 0.95rem);
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .study-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(8px, 1.4vw, 14px);
+      align-content: stretch;
+    }
+
+    .study-grid.cols-5 {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .study-grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .vocab-card {
+      background: #fefce8;
+      border: 3px solid #fde047;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .vocab-card:active, .vocab-card.speaking {
+      transform: scale(0.97);
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .vocab-icon {
+      width: clamp(46px, 8vh, 76px);
+      height: clamp(46px, 8vh, 76px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vocab-title {
+      font-size: clamp(0.95rem, 1.7vw, 1.3rem);
+      font-weight: 800;
+      color: #1e293b;
+      text-align: center;
+    }
+
+    .vocab-sub {
+      font-size: clamp(0.75rem, 1.2vw, 0.95rem);
+      font-weight: 700;
+      color: #2563eb;
+      text-align: center;
+    }
+
+    /* ==================== 2. OYUN (QUIZ) MODU ==================== */
+    .game-view {
+      flex-direction: row;
+      gap: clamp(8px, 1.4vw, 14px);
+      align-items: stretch;
+    }
+
+    /* Sol Panel: Haftalık Ders Çizelgesi */
+    .timetable-wrapper {
+      flex: 1.45;
+      min-width: 0;
+      min-height: 0;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .timetable {
+      width: 100%;
+      height: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      border: 2px solid #1e293b;
+    }
+
+    .timetable th, .timetable td {
+      border: 1.5px solid #1e293b;
+      text-align: center;
+      vertical-align: middle;
+      padding: 2px;
+      position: relative;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    /* Sol Üst Saat Köşesi */
+    .corner-clock {
+      background: #fdf2f8;
+      width: 13%;
+    }
+
+    /* Gün Başlıkları (Lacivert) */
+    .day-header {
+      background: #172554;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: clamp(0.65rem, 1.15vw, 0.95rem);
+      letter-spacing: 0.4px;
+      height: 11%;
+    }
+
+    /* Sol Saat Sütunu (Açık Pembe/Lila) */
+    .time-cell {
+      background: #ecc7dc;
+      color: #1e293b;
+      font-weight: 800;
+      font-size: clamp(0.7rem, 1.2vw, 0.98rem);
+    }
+
+    /* Ders Hücreleri (Sıcak Sarı) */
+    .lesson-cell {
+      background: #fce786;
+      height: 14.8%;
+    }
+
+    .lesson-cell.empty-slot {
+      background: #fef9c3;
+    }
+
+    .cell-content {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      overflow: hidden;
+    }
+
+    .cell-svg {
+      width: min(88%, clamp(36px, 7.6vh, 68px));
+      height: min(90%, clamp(36px, 7.6vh, 68px));
+      object-fit: contain;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .vocab-icon .cell-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Vurgulama Stilleri (Soru Tiplerine Göre) */
+    .highlight-target {
+      background: #bbf7d0 !important;
+      box-shadow: inset 0 0 0 3.5px #16a34a !important;
+      z-index: 2;
+    }
+
+    .highlight-time {
+      background: #f472b6 !important;
+      color: #ffffff !important;
+      box-shadow: inset 0 0 0 3.5px #be185d !important;
+      z-index: 2;
+    }
+
+    .highlight-day-header {
+      background: #2563eb !important;
+      box-shadow: inset 0 0 0 3px #fde047 !important;
+      z-index: 2;
+    }
+
+    .highlight-row-soft {
+      background: #fef08a !important;
+      box-shadow: inset 0 0 0 2.5px #eab308 !important;
+    }
+
+    /* Sağ Panel: Soru ve Seçenekler */
+    .quiz-panel {
+      flex: 1;
+      min-width: 260px;
+      min-height: 0;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: clamp(10px, 1.6vh, 16px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: clamp(0.82rem, 1.3vw, 1rem);
+      color: #334155;
+      flex-shrink: 0;
+    }
+
+    .score-badge {
+      color: #d97706;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .question-box {
+      background: #eff6ff;
+      border: 2.5px solid #93c5fd;
+      border-radius: 14px;
+      padding: clamp(10px, 1.5vh, 14px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .q-type-tag {
+      font-size: clamp(0.72rem, 1.1vw, 0.85rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #1d4ed8;
+      background: #dbeafe;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .question-text {
+      font-size: clamp(1rem, 1.85vw, 1.4rem);
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+
+    .btn-listen {
+      background: #3b82f6;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: clamp(0.8rem, 1.25vw, 0.95rem);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 0 #1d4ed8;
+    }
+
+    .btn-listen:active {
+      transform: translateY(1px);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(7px, 1.2vh, 12px);
+      flex: 1;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 44px;
+      flex: 1;
+      max-height: 68px;
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: clamp(0.85rem, 1.4vw, 1.08rem);
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: #60a5fa;
+      background: #f0f9ff;
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.9rem;
+    }
+
+    .option-btn.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    .option-btn.correct .option-letter {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .option-btn.wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    .option-btn.wrong .option-letter {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .feedback-bar {
+      min-height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 800;
+      font-size: clamp(0.82rem, 1.3vw, 1rem);
+      padding: 4px 12px;
+      flex-shrink: 0;
+      background: #f8fafc;
+      color: #64748b;
+    }
+
+    .feedback-bar.good {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .feedback-bar.try-again {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .btn-next {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: none;
+      white-space: nowrap;
+    }
+
+    .btn-next.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Tur Sonu Kutlama Modalı */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px 28px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .modal-stars {
+      font-size: 2.6rem;
+      letter-spacing: 4px;
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #1e3a8a;
+    }
+
+    .modal-desc {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    /* Dikey Küçük Telefon Uyarlaması */
+    @media (max-width: 720px) and (orientation: portrait) {
+      .game-view {
+        flex-direction: column;
+      }
+      .timetable-wrapper {
+        flex: 1.1;
+      }
+      .quiz-panel {
+        flex: 1;
+        min-width: 0;
+      }
+      .study-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .study-grid.cols-5 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* Dar Yatay Telefon Ekranları İçin Ek Sıkıştırma */
+    @media (max-height: 440px) {
+      .app-container {
+        padding: 4px 8px;
+        gap: 4px;
+      }
+      .top-bar {
+        min-height: 36px;
+        padding: 3px 10px;
+      }
+      .btn {
+        padding: 5px 10px;
+      }
+      .quiz-panel {
+        padding: 6px 10px;
+        gap: 5px;
+      }
+      .question-box {
+        padding: 6px 8px;
+        gap: 4px;
+      }
+      .option-btn {
+        min-height: 34px;
+        padding: 4px 10px;
+      }
+      .cell-svg {
+        width: min(86%, 34px);
+        height: min(88%, 34px);
+      }
+      .feedback-bar {
+        min-height: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Üst Kontrol Çubuğu -->
+    <header class="top-bar">
+      <div class="brand-title">
+        <span>📅</span>
+        <span>3rd Grade Timetable</span>
+      </div>
+      <div class="nav-controls">
+        <button id="btnModeStudy" class="btn btn-mode" type="button">📖 Ön Çalışma</button>
+        <button id="btnModeGame" class="btn btn-mode active" type="button">🎮 Oyun</button>
+        <button id="btnShuffle" class="btn btn-shuffle" type="button">🔄 Yeni Çizelge</button>
+        <button id="btnSound" class="btn btn-sound" type="button">🔊 Ses Açık</button>
+      </div>
+    </header>
+
+    <!-- 1. ÖN ÇALIŞMA EKRANI -->
+    <section id="studyView" class="view-section study-view" aria-label="Vocabulary Study">
+      <div class="study-header">
+        <div class="study-tabs">
+          <button class="tab-btn active" data-tab="lessons" type="button">📚 Lessons (Dersler)</button>
+          <button class="tab-btn" data-tab="days" type="button">🗓️ Days (Günler)</button>
+          <button class="tab-btn" data-tab="times" type="button">⏰ O'clock (Tam Saatler)</button>
+        </div>
+        <div class="study-hint">🔊 Kartlara dokunarak İngilizce okunuşunu dinleyebilirsin!</div>
+      </div>
+      <div id="studyGrid" class="study-grid"></div>
+    </section>
+
+    <!-- 2. OYUN (HAFTALIK DERS ÇİZELGESİ) EKRANI -->
+    <main id="gameView" class="view-section game-view active" aria-label="Timetable Quiz Game">
+      <!-- Sol Panel: Haftalık Ders Çizelgesi -->
+      <div class="timetable-wrapper">
+        <table class="timetable" aria-label="Weekly School Timetable">
+          <thead>
+            <tr>
+              <th class="corner-clock" id="cornerClock"></th>
+              <th class="day-header" data-day-col="0">MONDAY</th>
+              <th class="day-header" data-day-col="1">TUESDAY</th>
+              <th class="day-header" data-day-col="2">WEDNESDAY</th>
+              <th class="day-header" data-day-col="3">THURSDAY</th>
+              <th class="day-header" data-day-col="4">FRIDAY</th>
+            </tr>
+          </thead>
+          <tbody id="timetableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Sağ Panel: Soru ve Seçenekler -->
+      <aside class="quiz-panel">
+        <div class="stats-bar">
+          <span id="questionCounter">Soru: 1 / 10</span>
+          <span class="score-badge">⭐ Puan: <span id="scoreDisplay">0</span></span>
+        </div>
+
+        <div class="question-box">
+          <span id="qTypeTag" class="q-type-tag">TIME QUESTION</span>
+          <div id="questionText" class="question-text">What time is it now?</div>
+          <button id="btnListen" class="btn-listen" type="button">🔊 Dinle</button>
+        </div>
+
+        <div id="optionsList" class="options-list"></div>
+
+        <div id="feedbackBar" class="feedback-bar">
+          <span id="feedbackText">Çizelgedeki vurgulanan yere bak ve seç!</span>
+          <button id="btnNextQuestion" class="btn-next" type="button">Sonraki Soru ➡️</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Tur Sonu Kutlama Modalı -->
+  <div id="endModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div id="modalStars" class="modal-stars">⭐⭐⭐</div>
+      <div class="modal-title">Tebrikler! Harika İş!</div>
+      <div id="modalDesc" class="modal-desc">Toplam 100 puan kazandın!</div>
+      <button id="btnPlayAgain" class="btn btn-shuffle" type="button" style="font-size: 1.1rem; padding: 12px 24px;">
+        🔄 Yeni Çizelge ile Oyna
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ==================== TEMEL VERİ SETLERİ ==================== */
+      const DAYS = [
+        { key: "Monday", label: "MONDAY", tr: "Pazartesi", color: "#dbeafe", border: "#93c5fd" },
+        { key: "Tuesday", label: "TUESDAY", tr: "Salı", color: "#fce7f3", border: "#f9a8d4" },
+        { key: "Wednesday", label: "WEDNESDAY", tr: "Çarşamba", color: "#dcfce7", border: "#86efac" },
+        { key: "Thursday", label: "THURSDAY", tr: "Perşembe", color: "#fef3c7", border: "#fcd34d" },
+        { key: "Friday", label: "FRIDAY", tr: "Cuma", color: "#ede9fe", border: "#c4b5fd" }
+      ];
+
+      const TIMES = [
+        { display: "09:00", hour: 9, word: "nine o'clock", sentence: "It is nine o'clock." },
+        { display: "10:00", hour: 10, word: "ten o'clock", sentence: "It is ten o'clock." },
+        { display: "11:00", hour: 11, word: "eleven o'clock", sentence: "It is eleven o'clock." },
+        { display: "13:00", hour: 1, word: "one o'clock", sentence: "It is one o'clock." },
+        { display: "14:00", hour: 2, word: "two o'clock", sentence: "It is two o'clock." },
+        { display: "15:00", hour: 3, word: "three o'clock", sentence: "It is three o'clock." }
+      ];
+
+      const NUMBER_WORDS = {
+        3: "three",
+        4: "four",
+        5: "five",
+        6: "six"
+      };
+
+      /* Yüklenen 9 Ders Görseline Birebir Uyumlu, Şeffaf Zeminli Net Vektör Simgeler */
+      const SVGS = {
+        "AlarmClock": `
+          <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+            <circle cx="14" cy="14" r="7" fill="#2dd4bf" stroke="#0f172a" stroke-width="2.5"/>
+            <circle cx="50" cy="14" r="7" fill="#2dd4bf" stroke="#0f172a" stroke-width="2.5"/>
+            <line x1="18" y1="52" x2="13" y2="59" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="46" y1="52" x2="51" y2="59" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="32" cy="34" r="22" fill="#5eead4" stroke="#0f172a" stroke-width="2.5"/>
+            <circle cx="32" cy="34" r="17" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+            <line x1="32" y1="34" x2="32" y2="22" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"/>
+            <line x1="32" y1="34" x2="41" y2="34" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="32" cy="34" r="2.5" fill="#0f172a"/>
+          </svg>`,
+        "Life Study": `
+          <svg viewBox="0 0 80 76" class="cell-svg" aria-hidden="true">
+            <circle cx="36" cy="34" r="24" fill="#1d86c7" stroke="#0f172a" stroke-width="1.6"/>
+            <ellipse cx="30" cy="27" rx="14" ry="11" fill="#38bdf8" opacity="0.55"/>
+            <path d="M23 16 C27 14,33 15,35 19 C36 22,31 24,33 27 C36 29,43 24,49 21 C54 24,57 31,54 37 C50 40,46 37,43 41 C41 44,44 48,40 50 C36 47,36 41,33 38 C29 38,28 45,24 47 C20 44,19 37,22 33 C25 30,28 31,28 27 C28 23,21 22,23 16 Z" fill="#a3e635" stroke="#4d7c0f" stroke-width="1.2"/>
+            <path d="M16 24 C18 22,20 25,19 29 C17 31,14 29,16 24 Z" fill="#bef264" stroke="#4d7c0f" stroke-width="1"/>
+            <path d="M28 7 L31 11 M42 57 L45 61" stroke="#2299b5" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M28 8 A28 28 0 0 1 44 60" fill="none" stroke="#26a6c4" stroke-width="4" stroke-linecap="round"/>
+            <rect x="31" y="60" width="10" height="7" rx="1.5" fill="#1d8fa9" stroke="#0f172a" stroke-width="1.2"/>
+            <rect x="17" y="67" width="38" height="5" rx="2.5" fill="#26a6c4" stroke="#0f172a" stroke-width="1.2"/>
+          </svg>`,
+        "Maths": `
+          <svg viewBox="0 0 96 64" class="cell-svg" aria-hidden="true">
+            <rect x="4" y="6" width="88" height="52" rx="11" fill="#7c7e7b" stroke="#262926" stroke-width="3.5"/>
+            <rect x="12" y="14" width="72" height="36" rx="5" fill="#175c34" stroke="#262926" stroke-width="2.5"/>
+            <line x1="18" y1="6" x2="18" y2="14" stroke="#262926" stroke-width="2.5"/>
+            <line x1="78" y1="6" x2="78" y2="14" stroke="#262926" stroke-width="2.5"/>
+            <line x1="4" y1="20" x2="12" y2="20" stroke="#262926" stroke-width="2.5"/>
+            <line x1="84" y1="20" x2="92" y2="20" stroke="#262926" stroke-width="2.5"/>
+            <line x1="4" y1="44" x2="12" y2="44" stroke="#262926" stroke-width="2.5"/>
+            <line x1="84" y1="44" x2="92" y2="44" stroke="#262926" stroke-width="2.5"/>
+            <text x="43" y="38" text-anchor="middle" fill="#ffffff" font-size="21" font-weight="900" font-family="Arial, sans-serif">2+2=</text>
+            <rect x="64" y="43" width="17" height="7" rx="2" fill="#f59e0b" stroke="#262926" stroke-width="2"/>
+          </svg>`,
+        "Turkish": `
+          <svg viewBox="0 0 72 76" class="cell-svg" aria-hidden="true">
+            <path d="M12 10 L62 10 L64 14 L12 14 Z" fill="#fef3c7" stroke="#7f1d1d" stroke-width="1.5"/>
+            <rect x="10" y="12" width="54" height="58" rx="4" fill="#dc2626"/>
+            <rect x="10" y="12" width="8" height="58" rx="3" fill="#b91c1c"/>
+            <rect x="10" y="19" width="8" height="3" fill="#facc15"/>
+            <rect x="10" y="60" width="8" height="3" fill="#facc15"/>
+            <path d="M20 16 H54 C54 20,57 22,60 22 V60 C57 60,54 62,54 66 H20 Z" fill="#736ca8" stroke="#facc15" stroke-width="1.8"/>
+            <text x="24" y="36" fill="#fcd34d" font-size="20" font-weight="900" font-family="Arial Black, sans-serif" transform="rotate(-10 28 32)">A</text>
+            <text x="41" y="47" fill="#f87171" font-size="20" font-weight="900" font-family="Arial Black, sans-serif" transform="rotate(12 46 42)">B</text>
+            <text x="25" y="59" fill="#93c5fd" font-size="20" font-weight="900" font-family="Arial Black, sans-serif" transform="rotate(-8 30 54)">C</text>
+          </svg>`,
+        "English": `
+          <svg viewBox="0 0 96 64" class="cell-svg" aria-hidden="true">
+            <rect x="4" y="6" width="88" height="52" rx="11" fill="#7c7e7b" stroke="#262926" stroke-width="3.5"/>
+            <rect x="12" y="14" width="72" height="36" rx="5" fill="#175c34" stroke="#262926" stroke-width="2.5"/>
+            <line x1="18" y1="6" x2="18" y2="14" stroke="#262926" stroke-width="2.5"/>
+            <line x1="78" y1="6" x2="78" y2="14" stroke="#262926" stroke-width="2.5"/>
+            <line x1="4" y1="20" x2="12" y2="20" stroke="#262926" stroke-width="2.5"/>
+            <line x1="84" y1="20" x2="92" y2="20" stroke="#262926" stroke-width="2.5"/>
+            <line x1="4" y1="44" x2="12" y2="44" stroke="#262926" stroke-width="2.5"/>
+            <line x1="84" y1="44" x2="92" y2="44" stroke="#262926" stroke-width="2.5"/>
+            <text x="48" y="36" text-anchor="middle" fill="#ffffff" font-size="18.5" font-weight="900" font-family="Arial, sans-serif">School</text>
+            <rect x="64" y="43" width="17" height="7" rx="2" fill="#f59e0b" stroke="#262926" stroke-width="2"/>
+          </svg>`,
+        "Music": `
+          <svg viewBox="0 0 92 64" class="cell-svg" aria-hidden="true">
+            <ellipse cx="22" cy="50" rx="9.5" ry="6.5" transform="rotate(-12 22 50)" fill="#7cc4fa"/>
+            <path d="M29 50 V31" stroke="#7cc4fa" stroke-width="5.5" stroke-linecap="round"/>
+            <ellipse cx="42" cy="24" rx="6.5" ry="4.5" transform="rotate(-12 42 24)" fill="#7cc4fa"/>
+            <path d="M46.5 24 V10 L56 15" fill="none" stroke="#7cc4fa" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="62" cy="18" rx="6.5" ry="4.5" transform="rotate(-12 62 18)" fill="#f26b50"/>
+            <path d="M66.5 18 V5 L75 10" fill="none" stroke="#f26b50" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="48" cy="51" rx="9" ry="6" transform="rotate(-12 48 51)" fill="#636b7e"/>
+            <ellipse cx="74" cy="46" rx="9" ry="6" transform="rotate(-12 74 46)" fill="#636b7e"/>
+            <path d="M55 51 V32 L81 26 V46" fill="none" stroke="#636b7e" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`,
+        "P.E.": `
+          <svg viewBox="0 0 96 64" class="cell-svg" aria-hidden="true">
+            <circle cx="24" cy="24" r="16" fill="#f5f5dc" stroke="#334155" stroke-width="2.6"/>
+            <polygon points="24,18 29,22 27,28 21,28 19,22" fill="#3f4a45"/>
+            <line x1="24" y1="18" x2="24" y2="9" stroke="#3f4a45" stroke-width="2.2"/>
+            <line x1="29" y1="22" x2="38" y2="19" stroke="#3f4a45" stroke-width="2.2"/>
+            <line x1="27" y1="28" x2="33" y2="36" stroke="#3f4a45" stroke-width="2.2"/>
+            <line x1="21" y1="28" x2="15" y2="36" stroke="#3f4a45" stroke-width="2.2"/>
+            <line x1="19" y1="22" x2="10" y2="19" stroke="#3f4a45" stroke-width="2.2"/>
+            <circle cx="72" cy="21" r="16" fill="#f5f5dc" stroke="#334155" stroke-width="2.6"/>
+            <path d="M58 15 Q72 22 86 15" fill="none" stroke="#67a3b8" stroke-width="4"/>
+            <path d="M68 6 Q64 21 70 36" fill="none" stroke="#67a3b8" stroke-width="4"/>
+            <path d="M57 22 Q72 26 87 20" fill="none" stroke="#334155" stroke-width="2"/>
+            <circle cx="48" cy="45" r="16" fill="#e67e22" stroke="#334155" stroke-width="2.6"/>
+            <path d="M32 45 H64 M48 29 V61 M36 34 Q48 45 36 56 M60 34 Q48 45 60 56" fill="none" stroke="#334155" stroke-width="2"/>
+          </svg>`,
+        "Science": `
+          <svg viewBox="0 0 72 76" class="cell-svg" aria-hidden="true">
+            <rect x="20" y="61" width="36" height="8" rx="3" fill="#312e81" stroke="#1e1b4b" stroke-width="2"/>
+            <rect x="25" y="54" width="26" height="7" rx="2" fill="#4f46e5" stroke="#1e1b4b" stroke-width="2"/>
+            <path d="M29 54 C29 48,43 48,43 54 Z" fill="#a3e635" stroke="#1e1b4b" stroke-width="1.8"/>
+            <path d="M47 54 C60 48,60 24,43 19" fill="none" stroke="#7e22ce" stroke-width="8" stroke-linecap="round"/>
+            <path d="M47 54 C60 48,60 24,43 19" fill="none" stroke="#1e1b4b" stroke-width="2"/>
+            <rect x="21" y="41" width="24" height="4.5" rx="2" fill="#312e81" stroke="#1e1b4b" stroke-width="1.8"/>
+            <circle cx="31" cy="40" r="2" fill="#facc15"/>
+            <g transform="rotate(18 36 22)">
+              <rect x="31" y="4" width="10" height="8" rx="2" fill="#312e81" stroke="#1e1b4b" stroke-width="1.8"/>
+              <rect x="29" y="11" width="14" height="22" rx="3" fill="#a855f7" stroke="#1e1b4b" stroke-width="2"/>
+              <rect x="31" y="33" width="4.5" height="7" rx="1" fill="#60a5fa" stroke="#1e1b4b" stroke-width="1.5"/>
+              <rect x="37" y="33" width="4.5" height="7" rx="1" fill="#60a5fa" stroke="#1e1b4b" stroke-width="1.5"/>
+            </g>
+            <circle cx="46" cy="24" r="5" fill="#93c5fd" stroke="#1e1b4b" stroke-width="2"/>
+          </svg>`,
+        "Art": `
+          <svg viewBox="0 0 88 72" class="cell-svg" aria-hidden="true">
+            <path d="M45 12 C21 12,8 27,10 43 C12 58,28 65,44 62 C52 60,54 53,49 48 C45 44,50 39,57 41 C71 45,82 35,79 22 C76 13,60 12,45 12 Z" fill="#b88b5a" stroke="#451a03" stroke-width="2"/>
+            <ellipse cx="26" cy="34" rx="5.5" ry="4" transform="rotate(-20 26 34)" fill="#fef9c3" stroke="#451a03" stroke-width="1.8"/>
+            <ellipse cx="32" cy="49" rx="6" ry="4.5" transform="rotate(-15 32 49)" fill="#fef9c3" stroke="#451a03" stroke-width="1.8"/>
+            <ellipse cx="20" cy="42" rx="7" ry="4.5" transform="rotate(-25 20 42)" fill="#dc2626"/>
+            <ellipse cx="35" cy="24" rx="7.5" ry="4.5" transform="rotate(-15 35 24)" fill="#2563eb"/>
+            <ellipse cx="53" cy="20" rx="7" ry="4.5" fill="#16a34a"/>
+            <ellipse cx="66" cy="28" rx="7" ry="4.5" transform="rotate(15 66 28)" fill="#facc15"/>
+            <ellipse cx="66" cy="41" rx="7" ry="4.5" transform="rotate(10 66 41)" fill="#f97316"/>
+            <ellipse cx="55" cy="51" rx="6.5" ry="4.5" fill="#7e22ce"/>
+            <ellipse cx="44" cy="56" rx="6.5" ry="4.5" fill="#5c2d16"/>
+            <line x1="24" y1="21" x2="76" y2="9" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+            <line x1="19" y1="22" x2="26" y2="20.5" stroke="#cbd5e1" stroke-width="4.2"/>
+            <path d="M12 24 C15 21,18 20.5,20 21 L20 23.5 C17 24.5,14 24.5,12 24 Z" fill="#2563eb"/>
+          </svg>`,
+        "Sports": `
+          <svg viewBox="0 0 96 68" class="cell-svg" aria-hidden="true">
+            <circle cx="24" cy="18" r="9.5" fill="#fed7aa" stroke="#78350f" stroke-width="1.6"/>
+            <path d="M15 15 C15 7,33 7,33 15 C31 11,17 11,15 15 Z" fill="#78350f"/>
+            <circle cx="21" cy="18" r="1.4" fill="#1e293b"/>
+            <circle cx="27" cy="18" r="1.4" fill="#1e293b"/>
+            <path d="M21 22 Q24 25 27 22" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M17 28 H31 L30 41 H18 Z" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+            <path d="M18 41 H30 L34 51 H26 L24 46 L20 53 H14 Z" fill="#2563eb"/>
+            <path d="M17 30 L10 36 M31 30 L37 26" stroke="#fed7aa" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="38" cy="52" r="7.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+            <polygon points="38,49 41,51 40,54 36,54 35,51" fill="#1e293b"/>
+            <path d="M51 32 C50 66,88 66,87 32" fill="none" stroke="#eab308" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M77 14 C85 12,87 22,81 25" fill="#92400e"/>
+            <circle cx="69" cy="18" r="9.5" fill="#fed7aa" stroke="#78350f" stroke-width="1.6"/>
+            <path d="M60 16 C60 7,78 7,78 16 C75 11,63 11,60 16 Z" fill="#92400e"/>
+            <circle cx="66" cy="18" r="1.4" fill="#1e293b"/>
+            <circle cx="72" cy="18" r="1.4" fill="#1e293b"/>
+            <path d="M66 22 Q69 25 72 22" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M62 28 H76 L75 40 H63 Z" fill="#ffffff" stroke="#ec4899" stroke-width="1.8"/>
+            <path d="M63 40 H75 L76 55 H70 L69 46 L68 55 H62 Z" fill="#ec4899"/>
+            <path d="M62 30 L53 32 M76 30 L85 32" stroke="#fed7aa" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>`
+      };
+
+      const LESSONS = [
+        { name: "Life Study", tr: "Hayat Bilgisi", blocks: 2 },
+        { name: "Maths", tr: "Matematik", blocks: 3 },
+        { name: "Turkish", tr: "Türkçe", blocks: 3 },
+        { name: "English", tr: "İngilizce", blocks: 1 },
+        { name: "Music", tr: "Müzik", blocks: 1 },
+        { name: "P.E.", tr: "Beden Eğitimi", blocks: 1 },
+        { name: "Science", tr: "Fen Bilimleri", blocks: 2 },
+        { name: "Art", tr: "Görsel Sanatlar", blocks: 1 },
+        { name: "Sports", tr: "Spor ve Fiziki Etkinlikler", blocks: 1 }
+      ];
+
+      /* ==================== UYGULAMA DURUMU (STATE) ==================== */
+      const state = {
+        soundEnabled: true,
+        mode: "game",
+        studyTab: "lessons",
+        schedule: [],
+        questions: [],
+        currentQIndex: 0,
+        score: 0,
+        answeredCurrent: false,
+        attemptCount: 0
+      };
+
+      /* ==================== SES VE KONUŞMA MOTORU ==================== */
+      let audioCtx = null;
+
+      function playTone(type) {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          const now = audioCtx.currentTime;
+          if (type === "correct") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.09);
+            osc.frequency.setValueAtTime(783.99, now + 0.18);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+            osc.start(now);
+            osc.stop(now + 0.36);
+          } else if (type === "wrong") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(300, now);
+            osc.frequency.linearRampToValueAtTime(220, now + 0.22);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            osc.start(now);
+            osc.stop(now + 0.25);
+          } else {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(587.33, now);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          }
+        } catch (e) {
+          /* Sessiz fallback */
+        }
+      }
+
+      function speakEnglish(text) {
+        if (!state.soundEnabled) return;
+        try {
+          if (!("speechSynthesis" in window)) return;
+          window.speechSynthesis.cancel();
+          const cleanText = text.replace(/P\.E\./g, "P E");
+          const utter = new SpeechSynthesisUtterance(cleanText);
+          utter.lang = "en-US";
+          utter.rate = 0.92;
+          utter.pitch = 1.05;
+
+          const voices = window.speechSynthesis.getVoices();
+          const enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+          if (enVoice) utter.voice = enVoice;
+
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          /* Sessiz fallback */
+        }
+      }
+
+      /* ==================== YARDIMCI FONKSİYONLAR ==================== */
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function createAnalogClockSVG(hour) {
+        const angle = (hour % 12) * 30;
+        return `
+          <svg viewBox="0 0 64 64" class="vocab-icon" aria-hidden="true">
+            <circle cx="32" cy="32" r="27" fill="#ffffff" stroke="#1e3a8a" stroke-width="3.5"/>
+            <circle cx="32" cy="9" r="2" fill="#1e3a8a"/>
+            <circle cx="55" cy="32" r="2" fill="#1e3a8a"/>
+            <circle cx="32" cy="55" r="2" fill="#1e3a8a"/>
+            <circle cx="9" cy="32" r="2" fill="#1e3a8a"/>
+            <line x1="32" y1="32" x2="32" y2="13" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+            <line x1="32" y1="32" x2="32" y2="19" stroke="#dc2626" stroke-width="4" stroke-linecap="round"
+                  transform="rotate(${angle} 32 32)"/>
+            <circle cx="32" cy="32" r="3" fill="#0f172a"/>
+          </svg>`;
+      }
+
+      /* ==================== ÖN ÇALIŞMA (STUDY) EKRANI ==================== */
+      function renderStudyGrid() {
+        const grid = document.getElementById("studyGrid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        grid.className = "study-grid";
+
+        if (state.studyTab === "lessons") {
+          LESSONS.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "vocab-card";
+            card.innerHTML = `
+              <div class="vocab-icon">${SVGS[item.name]}</div>
+              <div class="vocab-title">${item.name}</div>
+              <div class="vocab-sub">${item.tr}</div>
+            `;
+            card.addEventListener("click", () => {
+              card.classList.add("speaking");
+              setTimeout(() => card.classList.remove("speaking"), 400);
+              speakEnglish(item.name);
+            });
+            grid.appendChild(card);
+          });
+        } else if (state.studyTab === "days") {
+          grid.classList.add("cols-5");
+          DAYS.forEach((day, idx) => {
+            const card = document.createElement("div");
+            card.className = "vocab-card";
+            card.style.backgroundColor = day.color;
+            card.style.borderColor = day.border;
+            card.innerHTML = `
+              <div class="vocab-icon" style="font-size:2rem; font-weight:900; color:#1e293b;">${idx + 1}</div>
+              <div class="vocab-title">${day.key}</div>
+              <div class="vocab-sub">${day.tr}</div>
+            `;
+            card.addEventListener("click", () => {
+              card.classList.add("speaking");
+              setTimeout(() => card.classList.remove("speaking"), 400);
+              speakEnglish(day.key);
+            });
+            grid.appendChild(card);
+          });
+        } else if (state.studyTab === "times") {
+          grid.classList.add("cols-3");
+          TIMES.forEach(t => {
+            const card = document.createElement("div");
+            card.className = "vocab-card";
+            card.innerHTML = `
+              ${createAnalogClockSVG(t.hour)}
+              <div class="vocab-title">${t.display}</div>
+              <div class="vocab-sub">${t.sentence}</div>
+            `;
+            card.addEventListener("click", () => {
+              card.classList.add("speaking");
+              setTimeout(() => card.classList.remove("speaking"), 400);
+              speakEnglish(t.sentence);
+            });
+            grid.appendChild(card);
+          });
+        }
+      }
+
+      /* ==================== HAFTALIK DERS PROGRAMI OLUŞTURMA ==================== */
+      function generateRandomSchedule() {
+        // 15 adet 2 saatlik blok: her güne 3 farklı ders bloğu düşecek şekilde (5x3 = 15 blok = 30 saat)
+        const allBlocks = [];
+        LESSONS.forEach(l => {
+          for (let i = 0; i < l.blocks; i++) {
+            allBlocks.push(l.name);
+          }
+        });
+
+        let dayBlocks = null;
+        let success = false;
+
+        for (let attempt = 0; attempt < 120 && !success; attempt++) {
+          const days = [[], [], [], [], []];
+          const pool = shuffleArray(allBlocks);
+
+          function backtrack(idx) {
+            if (idx === pool.length) return true;
+            const lesson = pool[idx];
+            const dayOrder = shuffleArray([0, 1, 2, 3, 4]);
+
+            for (const d of dayOrder) {
+              if (days[d].length < 3 && !days[d].includes(lesson)) {
+                days[d].push(lesson);
+                if (backtrack(idx + 1)) return true;
+                days[d].pop();
+              }
+            }
+            return false;
+          }
+
+          if (backtrack(0)) {
+            dayBlocks = days.map(d => shuffleArray(d));
+            success = true;
+          }
+        }
+
+        // Kesin çalışan yedek dağıtım
+        if (!success) {
+          const base = [
+            ["Turkish", "Maths", "Science"],
+            ["Turkish", "Maths", "Life Study"],
+            ["Turkish", "Science", "English"],
+            ["Maths", "Life Study", "Art"],
+            ["Music", "P.E.", "Sports"]
+          ];
+          dayBlocks = shuffleArray(base).map(d => shuffleArray(d));
+        }
+
+        const grid = Array.from({ length: 6 }, () => Array(5).fill(null));
+        for (let col = 0; col < 5; col++) {
+          const blocksForDay = dayBlocks[col];
+          for (let b = 0; b < 3; b++) {
+            grid[b * 2][col] = blocksForDay[b];
+            grid[b * 2 + 1][col] = blocksForDay[b];
+          }
+        }
+
+        state.schedule = grid;
+      }
+
+      function renderTimetable() {
+        const clockCorner = document.getElementById("cornerClock");
+        if (clockCorner) clockCorner.innerHTML = SVGS["AlarmClock"];
+
+        const tbody = document.getElementById("timetableBody");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+
+        for (let r = 0; r < TIMES.length; r++) {
+          const tr = document.createElement("tr");
+
+          const timeTd = document.createElement("td");
+          timeTd.className = "time-cell";
+          timeTd.dataset.timeRow = r;
+          timeTd.textContent = TIMES[r].display;
+          tr.appendChild(timeTd);
+
+          for (let c = 0; c < DAYS.length; c++) {
+            const td = document.createElement("td");
+            const lessonName = state.schedule[r][c];
+            td.dataset.row = r;
+            td.dataset.col = c;
+
+            if (lessonName) {
+              td.className = "lesson-cell";
+              td.innerHTML = `<div class="cell-content">${SVGS[lessonName]}</div>`;
+            } else {
+              td.className = "lesson-cell empty-slot";
+              td.innerHTML = `<div class="cell-content">—</div>`;
+            }
+            tr.appendChild(td);
+          }
+
+          tbody.appendChild(tr);
+        }
+      }
+
+      /* ==================== 5 SORU TİPİ ÜRETİCİSİ ==================== */
+      function buildQuestions() {
+        const types = shuffleArray([1, 2, 3, 4, 5, 1, 2, 3, 4, 5]);
+        const list = [];
+
+        types.forEach(type => {
+          if (type === 1) list.push(createTimeQuestion());
+          else if (type === 2) list.push(createWhatLessonQuestion());
+          else if (type === 3) list.push(createHowManyLessonsQuestion());
+          else if (type === 4) list.push(createDayLessonsQuestion());
+          else list.push(createWhenLessonQuestion());
+        });
+
+        state.questions = list;
+      }
+
+      // Soru Tipi 1: "What time is it now?"
+      function createTimeQuestion() {
+        const row = Math.floor(Math.random() * TIMES.length);
+        const col = Math.floor(Math.random() * DAYS.length);
+        const correctTime = TIMES[row];
+        const distractors = shuffleArray(TIMES.filter((_, idx) => idx !== row)).slice(0, 2);
+
+        const options = shuffleArray([
+          { text: correctTime.sentence, isCorrect: true },
+          { text: distractors[0].sentence, isCorrect: false },
+          { text: distractors[1].sentence, isCorrect: false }
+        ]);
+
+        return {
+          tag: "⏰ Time",
+          text: "What time is it now?",
+          speakText: "What time is it now?",
+          options,
+          highlight: { type: "time", row, col }
+        };
+      }
+
+      // Soru Tipi 2: "What lesson is it now?"
+      function createWhatLessonQuestion() {
+        const filledCells = [];
+        for (let r = 0; r < 6; r++) {
+          for (let c = 0; c < 5; c++) {
+            if (state.schedule[r][c]) filledCells.push({ r, c, lesson: state.schedule[r][c] });
+          }
+        }
+        const chosen = filledCells[Math.floor(Math.random() * filledCells.length)];
+        const distractors = shuffleArray(
+          LESSONS.map(l => l.name).filter(name => name !== chosen.lesson)
+        ).slice(0, 2);
+
+        const options = shuffleArray([
+          { text: `It is ${chosen.lesson}.`, isCorrect: true },
+          { text: `It is ${distractors[0]}.`, isCorrect: false },
+          { text: `It is ${distractors[1]}.`, isCorrect: false }
+        ]);
+
+        return {
+          tag: "📚 Lesson",
+          text: "What lesson is it now?",
+          speakText: "What lesson is it now?",
+          options,
+          highlight: { type: "singleCell", row: chosen.r, col: chosen.c }
+        };
+      }
+
+      // Soru Tipi 3: "How many lessons have you got today?"
+      function createHowManyLessonsQuestion() {
+        const col = Math.floor(Math.random() * DAYS.length);
+        let count = 0;
+        for (let r = 0; r < 6; r++) {
+          if (state.schedule[r][col]) count++;
+        }
+        const possibleCounts = [3, 4, 5, 6].filter(n => n !== count);
+        const wrongNums = shuffleArray(possibleCounts).slice(0, 2);
+
+        const options = shuffleArray([
+          { text: `We have got ${NUMBER_WORDS[count]} lessons.`, isCorrect: true },
+          { text: `We have got ${NUMBER_WORDS[wrongNums[0]]} lessons.`, isCorrect: false },
+          { text: `We have got ${NUMBER_WORDS[wrongNums[1]]} lessons.`, isCorrect: false }
+        ]);
+
+        return {
+          tag: "🔢 Count",
+          text: "How many lessons have you got today?",
+          speakText: "How many lessons have you got today?",
+          options,
+          highlight: { type: "dayColumn", col, activeOnly: true }
+        };
+      }
+
+      // Soru Tipi 4: "What lessons have you got on Tuesday?"
+      function createDayLessonsQuestion() {
+        const col = Math.floor(Math.random() * DAYS.length);
+        const dayName = DAYS[col].key;
+
+        const lessonNames = [
+          state.schedule[0][col],
+          state.schedule[2][col],
+          state.schedule[4][col]
+        ];
+
+        const correctSentence = `We have got ${lessonNames[0]}, ${lessonNames[1]} and ${lessonNames[2]} on ${dayName}.`;
+
+        const allNames = LESSONS.map(l => l.name);
+        const wrongSet1 = shuffleArray(allNames).slice(0, 3);
+        if (wrongSet1.join(",") === lessonNames.join(",")) wrongSet1.reverse();
+
+        let wrongSet2 = shuffleArray(allNames.filter(n => !lessonNames.includes(n))).slice(0, 3);
+        while (wrongSet2.length < 3) {
+          const extra = allNames.find(n => !wrongSet2.includes(n));
+          wrongSet2.push(extra);
+        }
+
+        const options = shuffleArray([
+          { text: correctSentence, isCorrect: true },
+          { text: `We have got ${wrongSet1[0]}, ${wrongSet1[1]} and ${wrongSet1[2]} on ${dayName}.`, isCorrect: false },
+          { text: `We have got ${wrongSet2[0]}, ${wrongSet2[1]} and ${wrongSet2[2]} on ${dayName}.`, isCorrect: false }
+        ]);
+
+        return {
+          tag: "🗓️ Daily Schedule",
+          text: `What lessons have you got on ${dayName}?`,
+          speakText: `What lessons have you got on ${dayName}?`,
+          options,
+          highlight: { type: "dayColumn", col, activeOnly: true }
+        };
+      }
+
+      // Soru Tipi 5: "When is your Maths lesson?"
+      function createWhenLessonQuestion() {
+        const blockRows = [0, 2, 4];
+        const blockStartRow = blockRows[Math.floor(Math.random() * blockRows.length)];
+        const col = Math.floor(Math.random() * DAYS.length);
+        const lesson = state.schedule[blockStartRow][col];
+        const correctDay = DAYS[col].key;
+
+        // O dersin bulunmadığı günleri öncelikli yanlış şık yap
+        const daysWithoutLesson = DAYS
+          .map((d, idx) => ({ key: d.key, idx }))
+          .filter(item => item.idx !== col && ![0, 2, 4].some(r => state.schedule[r][item.idx] === lesson))
+          .map(item => item.key);
+
+        let wrongDays = shuffleArray(daysWithoutLesson);
+        if (wrongDays.length < 2) {
+          const otherDays = shuffleArray(DAYS.map(d => d.key).filter(d => d !== correctDay && !wrongDays.includes(d)));
+          wrongDays = wrongDays.concat(otherDays);
+        }
+
+        const options = shuffleArray([
+          { text: `It is on ${correctDay}.`, isCorrect: true },
+          { text: `It is on ${wrongDays[0]}.`, isCorrect: false },
+          { text: `It is on ${wrongDays[1]}.`, isCorrect: false }
+        ]);
+
+        return {
+          tag: "📅 Day of Lesson",
+          text: `When is your ${lesson} lesson?`,
+          speakText: `When is your ${lesson} lesson?`,
+          options,
+          highlight: { type: "lessonBlock", rows: [blockStartRow, blockStartRow + 1], col }
+        };
+      }
+
+      /* ==================== ÇİZELGE VURGULAMA VE SORU GÖSTERİMİ ==================== */
+      function clearHighlights() {
+        document.querySelectorAll(".timetable th, .timetable td").forEach(el => {
+          el.classList.remove(
+            "highlight-target",
+            "highlight-time",
+            "highlight-day-header",
+            "highlight-row-soft"
+          );
+        });
+      }
+
+      function applyHighlight(h) {
+        clearHighlights();
+        if (!h) return;
+
+        if (h.type === "time") {
+          const timeCell = document.querySelector(`.time-cell[data-time-row="${h.row}"]`);
+          if (timeCell) timeCell.classList.add("highlight-time");
+          document.querySelectorAll(`td[data-row="${h.row}"]`).forEach(td => {
+            td.classList.add("highlight-row-soft");
+          });
+        } else if (h.type === "singleCell") {
+          const cell = document.querySelector(`td[data-row="${h.row}"][data-col="${h.col}"]`);
+          if (cell) cell.classList.add("highlight-target");
+        } else if (h.type === "lessonBlock") {
+          h.rows.forEach(r => {
+            const cell = document.querySelector(`td[data-row="${r}"][data-col="${h.col}"]`);
+            if (cell) cell.classList.add("highlight-target");
+          });
+        } else if (h.type === "dayColumn") {
+          const header = document.querySelector(`.day-header[data-day-col="${h.col}"]`);
+          if (header) header.classList.add("highlight-day-header");
+          document.querySelectorAll(`td[data-col="${h.col}"]`).forEach(td => {
+            if (!h.activeOnly || !td.classList.contains("empty-slot")) {
+              td.classList.add("highlight-target");
+            }
+          });
+        }
+      }
+
+      let nextQuestionTimer = null;
+
+      function goToNextQuestion() {
+        if (nextQuestionTimer) {
+          clearTimeout(nextQuestionTimer);
+          nextQuestionTimer = null;
+        }
+        if (state.currentQIndex + 1 < state.questions.length) {
+          state.currentQIndex++;
+          renderCurrentQuestion();
+        } else {
+          showEndModal();
+        }
+      }
+
+      function renderCurrentQuestion() {
+        const q = state.questions[state.currentQIndex];
+        if (!q) return;
+        state.answeredCurrent = false;
+        state.attemptCount = 0;
+
+        document.getElementById("questionCounter").textContent =
+          `Soru: ${state.currentQIndex + 1} / ${state.questions.length}`;
+        document.getElementById("scoreDisplay").textContent = state.score;
+        document.getElementById("qTypeTag").textContent = q.tag;
+        document.getElementById("questionText").textContent = q.text;
+
+        const feedback = document.getElementById("feedbackBar");
+        const feedbackText = document.getElementById("feedbackText");
+        const btnNext = document.getElementById("btnNextQuestion");
+
+        feedback.className = "feedback-bar";
+        feedbackText.textContent = "Çizelgedeki vurgulanan yere bak ve seç!";
+        btnNext.classList.remove("visible");
+
+        applyHighlight(q.highlight);
+
+        const optionsList = document.getElementById("optionsList");
+        optionsList.innerHTML = "";
+        const letters = ["A", "B", "C"];
+
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.innerHTML = `
+            <span class="option-letter">${letters[idx]}</span>
+            <span>${opt.text}</span>
+          `;
+          btn.addEventListener("click", () => handleOptionClick(btn, opt));
+          optionsList.appendChild(btn);
+        });
+
+        if (state.mode === "game") {
+          setTimeout(() => speakEnglish(q.speakText), 180);
+        }
+      }
+
+      function handleOptionClick(btn, opt) {
+        if (state.answeredCurrent) return;
+        state.attemptCount++;
+
+        const feedback = document.getElementById("feedbackBar");
+        const feedbackText = document.getElementById("feedbackText");
+        const btnNext = document.getElementById("btnNextQuestion");
+
+        if (opt.isCorrect) {
+          state.answeredCurrent = true;
+          // 1. denemede 10 puan, 2. denemede 5 puan, 3. denemede 0 puan
+          const earnedPoints = state.attemptCount === 1 ? 10 : state.attemptCount === 2 ? 5 : 0;
+          state.score += earnedPoints;
+
+          document.getElementById("scoreDisplay").textContent = state.score;
+          btn.classList.add("correct");
+          playTone("correct");
+          speakEnglish(opt.text);
+
+          feedback.className = "feedback-bar good";
+          feedbackText.textContent = `🎉 Harika! Doğru cevap (+${earnedPoints} puan). Cevabı okuyup "Sonraki Soru"ya bas.`;
+          btnNext.classList.add("visible");
+
+          document.querySelectorAll(".option-btn").forEach(b => (b.disabled = true));
+        } else {
+          btn.classList.add("wrong");
+          btn.disabled = true;
+          playTone("wrong");
+
+          const remainingWrongOptions = document.querySelectorAll(".option-btn:not(:disabled)").length;
+          if (remainingWrongOptions <= 1) {
+            // İlk iki şık yanlışsa kalan tek şık doğru cevaptır; öğrencinin ikinci denemesinde 5 puan alabilmesi için açık bırakılır, 3. denemeye kalırsa 0 puan alır
+            feedback.className = "feedback-bar try-again";
+            feedbackText.textContent = "💡 Son bir şık kaldı! Dikkatlice bak ve seç.";
+          } else {
+            feedback.className = "feedback-bar try-again";
+            feedbackText.textContent = "💡 Tekrar dene! Çizelgeye dikkatli bak.";
+          }
+        }
+      }
+
+      function showEndModal() {
+        const modal = document.getElementById("endModal");
+        const correctCount = Math.round(state.score / 10);
+        document.getElementById("modalDesc").textContent =
+          `Toplam ${state.score} puan kazandın! (${correctCount} / ${state.questions.length})`;
+        document.getElementById("modalStars").textContent =
+          state.score >= 80 ? "⭐⭐⭐" : state.score >= 50 ? "⭐⭐" : "⭐";
+        modal.classList.add("show");
+        playTone("correct");
+      }
+
+      function startNewGame() {
+        if (nextQuestionTimer) {
+          clearTimeout(nextQuestionTimer);
+          nextQuestionTimer = null;
+        }
+        document.getElementById("endModal").classList.remove("show");
+        state.currentQIndex = 0;
+        state.score = 0;
+        generateRandomSchedule();
+        renderTimetable();
+        buildQuestions();
+        renderCurrentQuestion();
+      }
+
+      /* ==================== MOD VE OLAY DİNLEYİCİLERİ ==================== */
+      function switchMode(newMode) {
+        state.mode = newMode;
+        const studyView = document.getElementById("studyView");
+        const gameView = document.getElementById("gameView");
+        const btnStudy = document.getElementById("btnModeStudy");
+        const btnGame = document.getElementById("btnModeGame");
+
+        if (newMode === "study") {
+          studyView.classList.add("active");
+          gameView.classList.remove("active");
+          btnStudy.classList.add("active");
+          btnGame.classList.remove("active");
+          renderStudyGrid();
+        } else {
+          gameView.classList.add("active");
+          studyView.classList.remove("active");
+          btnGame.classList.add("active");
+          btnStudy.classList.remove("active");
+          const currentQ = state.questions[state.currentQIndex];
+          if (currentQ) speakEnglish(currentQ.speakText);
+        }
+      }
+
+      function initApp() {
+        document.getElementById("btnModeStudy").addEventListener("click", () => {
+          playTone("click");
+          switchMode("study");
+        });
+
+        document.getElementById("btnModeGame").addEventListener("click", () => {
+          playTone("click");
+          switchMode("game");
+        });
+
+        document.getElementById("btnShuffle").addEventListener("click", () => {
+          playTone("click");
+          if (state.mode !== "game") switchMode("game");
+          startNewGame();
+        });
+
+        document.getElementById("btnPlayAgain").addEventListener("click", () => {
+          playTone("click");
+          startNewGame();
+        });
+
+        document.getElementById("btnNextQuestion").addEventListener("click", () => {
+          playTone("click");
+          goToNextQuestion();
+        });
+
+        document.getElementById("btnListen").addEventListener("click", () => {
+          const q = state.questions[state.currentQIndex];
+          if (q) speakEnglish(q.speakText);
+        });
+
+        document.getElementById("btnSound").addEventListener("click", (e) => {
+          state.soundEnabled = !state.soundEnabled;
+          const btn = e.currentTarget;
+          if (state.soundEnabled) {
+            btn.textContent = "🔊 Ses Açık";
+            btn.classList.remove("muted");
+            playTone("click");
+          } else {
+            btn.textContent = "🔇 Ses Kapalı";
+            btn.classList.add("muted");
+            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          }
+        });
+
+        document.querySelectorAll(".tab-btn").forEach(tab => {
+          tab.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(t => t.classList.remove("active"));
+            tab.classList.add("active");
+            state.studyTab = tab.dataset.tab;
+            playTone("click");
+            renderStudyGrid();
+          });
+        });
+
+        renderStudyGrid();
+        startNewGame();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
